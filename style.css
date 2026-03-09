@@ -1,0 +1,1359 @@
+/* =========================================================================
+   RTX Software - Premium Dark Theme
+   ========================================================================= */
+
+:root {
+    /* Colors */
+    --bg-base: #0f172a;
+    /* Very dark navy / grey */
+    --bg-surface: #1e293b;
+    /* Slightly lighter for cards */
+    --bg-surface-glass: rgba(30, 41, 59, 0.7);
+    --primary: #10b981;
+    /* Emerald Green */
+    --primary-hover: #34d399;
+    --accent: #6366f1;
+    /* Indigo / Purple */
+    --accent-glow: rgba(99, 102, 241, 0.4);
+    --warning: #f59e0b;
+    /* Gold / Orange */
+    --warning-glow: rgba(245, 158, 11, 0.4);
+    --danger: #ef4444;
+    /* Red */
+
+    /* Text */
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+
+    /* Global geometry */
+    --radius-sm: 8px;
+    --radius-md: 16px;
+    --radius-lg: 24px;
+
+    /* Effects */
+    --shadow-soft: 0 10px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.2);
+    --shadow-glow: 0 0 20px var(--accent-glow);
+    --glass-border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+    background-color: var(--bg-base);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    position: relative;
+    overflow-x: hidden;
+}
+
+/* Subtle background glowing orbs */
+body::before,
+body::after {
+    content: '';
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(100px);
+    z-index: 0;
+    opacity: 0.15;
+    pointer-events: none;
+}
+
+body::before {
+    width: 600px;
+    height: 600px;
+    background: var(--accent);
+    top: -100px;
+    left: -100px;
+}
+
+body::after {
+    width: 500px;
+    height: 500px;
+    background: var(--primary);
+    bottom: -100px;
+    right: -100px;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-base);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--bg-surface);
+    border-radius: var(--radius-sm);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted);
+}
+
+/* =========================================================================
+   Containers & Layouts
+   ========================================================================= */
+
+.container {
+    background: var(--bg-surface-glass);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: var(--glass-border);
+    border-radius: var(--radius-lg);
+    padding: 40px;
+    box-shadow: var(--shadow-soft);
+    max-width: 1200px;
+    width: 100%;
+    position: relative;
+    z-index: 10;
+}
+
+h1,
+h2,
+h3 {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+h1 {
+    text-align: center;
+    font-size: 2.5rem;
+    margin-bottom: 30px;
+    background: linear-gradient(135deg, #fff, #a5b4fc);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+/* Buttons */
+button {
+    outline: none;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.bet-button,
+.confirm-bet-button,
+.auth-button,
+.logout-button,
+.back-button,
+.admin-btn {
+    background: var(--bg-surface);
+    color: var(--text-main);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 12px 24px;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.bet-button:hover,
+.auth-button:hover,
+.confirm-bet-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.bet-button:active,
+.auth-button:active,
+.confirm-bet-button:active {
+    transform: translateY(0);
+}
+
+/* Primary Button Style */
+.confirm-bet-button,
+.auth-button {
+    background: linear-gradient(135deg, var(--primary), #059669);
+    border: none;
+    color: #fff;
+    width: 100%;
+    padding: 16px;
+    font-size: 1.1rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* Draw Button Specific */
+.draw-btn {
+    background: linear-gradient(135deg, var(--accent), #4f46e5) !important;
+    width: 100%;
+    margin-top: 15px;
+    border: none !important;
+}
+
+/* Danger / Back buttons */
+.logout-button,
+.back-button,
+.delete-btn {
+    background: var(--danger);
+    color: white;
+    border: none;
+}
+
+.logout-button:hover,
+.back-button:hover {
+    background: #dc2626;
+}
+
+/* Forms & Inputs */
+input,
+select {
+    width: 100%;
+    padding: 16px;
+    margin-bottom: 20px;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-sm);
+    color: var(--text-main);
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+input:focus,
+select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+}
+
+/* =========================================================================
+   Header & User Info
+   ========================================================================= */
+
+.user-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg-surface);
+    padding: 15px 25px;
+    border-radius: var(--radius-md);
+    border: var(--glass-border);
+    margin-bottom: 30px;
+}
+
+#userName {
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
+.balance-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(16, 185, 129, 0.1);
+    padding: 8px 16px;
+    border-radius: 30px;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.balance-logo {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    /* Optional: fallback image hiding if broken */
+    object-fit: cover;
+}
+
+.balance-amount {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+/* =========================================================================
+   Dashboard (Home Cards)
+   ========================================================================= */
+.welcome-section p {
+    color: var(--text-muted);
+}
+
+.home-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 25px;
+    margin-top: 30px;
+}
+
+.home-card {
+    background: var(--bg-surface);
+    border: var(--glass-border);
+    border-radius: var(--radius-md);
+    padding: 30px 25px;
+    text-align: center;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 250px;
+    position: relative;
+    overflow: hidden;
+}
+
+.home-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+}
+
+.home-card:nth-child(1)::before {
+    background: var(--primary);
+}
+
+.home-card:nth-child(2)::before {
+    background: var(--accent);
+}
+
+.home-card:nth-child(3)::before {
+    background: var(--warning);
+}
+
+.home-card:nth-child(4)::before {
+    background: var(--danger);
+}
+
+.home-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-soft);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.home-card span.icon {
+    font-size: 3.5rem;
+    display: block;
+    margin-bottom: 15px;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+}
+
+.home-card h3 {
+    font-size: 1.5rem;
+    margin-bottom: 10px;
+}
+
+.home-card p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin-bottom: 25px;
+    flex-grow: 1;
+}
+
+/* =========================================================================
+   Match Betting Page
+   ========================================================================= */
+
+.matches-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding-right: 10px;
+}
+
+.day-title {
+    color: var(--text-muted);
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin: 20px 0 10px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 10px;
+}
+
+.match-card {
+    background: var(--bg-surface);
+    border: var(--glass-border);
+    border-radius: var(--radius-md);
+    padding: 25px;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.3s ease;
+}
+
+.match-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(255, 255, 255, 0.2);
+    box-shadow: var(--shadow-soft);
+}
+
+.match-teams {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.match-team {
+    flex: 1;
+    text-align: center;
+}
+
+.match-team h3 {
+    font-size: 1.25rem;
+    margin-bottom: 15px;
+}
+
+.match-team .bet-button {
+    width: 100%;
+}
+
+.match-vs {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.match-time {
+    background: rgba(0, 0, 0, 0.3);
+    padding: 4px 10px;
+    border-radius: 20px;
+    margin-top: 5px;
+    color: var(--text-main);
+}
+
+.derby-card {
+    border-color: rgba(245, 158, 11, 0.5);
+    background: linear-gradient(to right, rgba(239, 68, 68, 0.05), rgba(245, 158, 11, 0.05));
+}
+
+.derby-badge {
+    color: var(--warning);
+    text-shadow: 0 0 10px var(--warning-glow);
+}
+
+/* =========================================================================
+   Modals
+   ========================================================================= */
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(5px);
+}
+
+.modal-content {
+    background: var(--bg-surface);
+    margin: 10% auto;
+    padding: 40px;
+    border-radius: var(--radius-lg);
+    border: var(--glass-border);
+    width: 90%;
+    max-width: 450px;
+    position: relative;
+    animation: scaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}
+
+@keyframes scaleIn {
+    from {
+        transform: scale(0.95);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.close {
+    position: absolute;
+    right: 25px;
+    top: 20px;
+    font-size: 28px;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.close:hover {
+    color: var(--text-main);
+}
+
+.modal-content h2 {
+    text-align: center;
+    margin-bottom: 25px;
+    color: var(--primary);
+}
+
+.bet-info {
+    text-align: center;
+}
+
+.selected-team {
+    font-size: 1.1rem;
+    margin-bottom: 15px;
+    color: var(--text-muted);
+}
+
+.selected-team span {
+    color: var(--text-main);
+    font-weight: bold;
+}
+
+.user-balance-display {
+    background: rgba(0, 0, 0, 0.2);
+    padding: 15px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 25px;
+}
+
+.user-balance-display span {
+    color: var(--primary);
+    font-weight: bold;
+    font-size: 1.2rem;
+}
+
+.bet-result {
+    margin-top: 20px;
+    padding: 15px;
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    border-radius: var(--radius-sm);
+    color: var(--primary);
+}
+
+/* =========================================================================
+   Sidebar / Navigation 
+   ========================================================================= */
+
+.menu-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(3px);
+    z-index: 900;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+}
+
+.menu-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.hamburger-menu {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    width: 50px;
+    height: 50px;
+    background: var(--bg-surface);
+    border: var(--glass-border);
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    z-index: 999;
+    box-shadow: var(--shadow-soft);
+    transition: all 0.3s ease;
+}
+
+.hamburger-menu:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.hamburger-menu .line {
+    width: 20px;
+    height: 2px;
+    background: var(--text-main);
+    transition: 0.3s;
+}
+
+.side-menu {
+    position: fixed;
+    top: 0;
+    left: -300px;
+    width: 300px;
+    height: 100vh;
+    background: var(--bg-surface);
+    border-right: var(--glass-border);
+    z-index: 1000;
+    transition: left 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    padding: 30px 0;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 10px 0 30px rgba(0, 0, 0, 0.5);
+}
+
+.side-menu.active {
+    left: 0;
+}
+
+.menu-header {
+    padding: 0 25px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.menu-items {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    overflow-y: auto;
+}
+
+.menu-item {
+    padding: 15px 25px;
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.menu-item:hover {
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text-main);
+    padding-left: 30px;
+    border-left: 3px solid var(--primary);
+}
+
+/* =========================================================================
+   Auth & Admin Forms
+   ========================================================================= */
+
+.auth-container {
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
+    z-index: 10;
+}
+
+.auth-box {
+    background: var(--bg-surface-glass);
+    backdrop-filter: blur(20px);
+    border: var(--glass-border);
+    padding: 40px;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-soft);
+    text-align: center;
+}
+
+.auth-box h2 {
+    margin-bottom: 30px;
+    color: var(--text-main);
+}
+
+.auth-switch {
+    margin-top: 20px;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.auth-switch span {
+    color: var(--primary);
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.auth-switch span:hover {
+    text-decoration: underline;
+}
+
+/* Admin Panel layout updates */
+.admin-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background: var(--bg-surface);
+    padding: 20px;
+    border-radius: var(--radius-md);
+    border: var(--glass-border);
+    text-align: center;
+}
+
+.stat-card h3 {
+    font-size: 1rem;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+}
+
+.stat-card p {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--primary);
+}
+
+.users-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+.users-table th,
+.users-table td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.users-table th {
+    background: rgba(0, 0, 0, 0.2);
+    color: var(--text-muted);
+}
+
+/* =========================================================================
+   Mini-Games Base Styles
+   ========================================================================= */
+
+.bet-history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding-bottom: 15px;
+    border-bottom: var(--glass-border);
+}
+
+/* Aviator Game Specific */
+.aviator-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    background: var(--bg-surface);
+    padding: 20px;
+    border-radius: var(--radius-md);
+    border: var(--glass-border);
+}
+
+.aviator-screen {
+    height: 300px;
+    background: #000;
+    border-radius: var(--radius-sm);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.multiplier-display {
+    font-size: 4rem;
+    font-weight: 900;
+    z-index: 10;
+    text-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+}
+
+.crash-message {
+    color: var(--danger);
+    font-size: 3rem;
+    font-weight: bold;
+    position: absolute;
+    z-index: 11;
+}
+
+/* Mines Game Specific */
+.mines-screen {
+    background: #000 !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.mines-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-sm);
+    font-size: 1.5rem;
+    aspect-ratio: 1/1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: all 0.2s;
+}
+
+.mines-btn:not(:disabled):hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.revealed-safe {
+    background: rgba(16, 185, 129, 0.2) !important;
+    border-color: var(--primary) !important;
+}
+
+.revealed-mine {
+    background: rgba(239, 68, 68, 0.2) !important;
+    border-color: var(--danger) !important;
+}
+
+/* Blackjack Game Specific */
+.blackjack-container {
+    background: #064e3b !important;
+    /* Deep Casino Green */
+    border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.bj-card {
+    width: 60px;
+    height: 85px;
+    background: white;
+    border-radius: 5px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    font-size: 1.2rem;
+    margin: 0 -15px;
+    /* Overlap cards */
+    box-shadow: -2px 0 5px rgba(0, 0, 0, 0.3);
+    text-align: center;
+    line-height: 1.2;
+}
+
+.bj-card.hidden {
+    background: #1e293b;
+    color: white;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.bj-card.red {
+    color: #ef4444;
+}
+
+.bj-card.black {
+    color: #0f172a;
+}
+
+/* Spin Wheel */
+.wheel-box {
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 30px var(--accent-glow) !important;
+}
+
+/* =========================================================================
+   Dice Game Specific
+   ========================================================================= */
+
+input[type=range] {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+    padding: 0;
+    margin-bottom: 5px;
+}
+
+input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 24px;
+    width: 24px;
+    border-radius: 50%;
+    background: #fff;
+    cursor: pointer;
+    margin-top: -8px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+    border: 2px solid var(--accent);
+}
+
+input[type=range]::-webkit-slider-runnable-track {
+    width: 100%;
+    height: 8px;
+    cursor: pointer;
+    background: linear-gradient(to right, var(--danger) 0%, var(--danger) var(--slider-percent, 50.5%), var(--primary) var(--slider-percent, 50.5%), var(--primary) 100%);
+    border-radius: 4px;
+}
+
+.dice-win {
+    color: var(--primary) !important;
+    text-shadow: 0 0 15px rgba(16, 185, 129, 0.5);
+    animation: pulse 0.5s;
+}
+
+.dice-loss {
+    color: var(--danger) !important;
+    text-shadow: 0 0 15px rgba(239, 68, 68, 0.5);
+}
+
+/* =========================================================================
+   Coin Flip Game Specific
+   ========================================================================= */
+
+#coin {
+    transition: transform 3s cubic-bezier(0.17, 0.67, 0.1, 1);
+}
+
+.coin-animate-heads {
+    transform: rotateY(1800deg);
+    /* 5 spins */
+}
+
+.coin-animate-tails {
+    transform: rotateY(1980deg);
+    /* 5.5 spins */
+}
+
+/* =========================================================================
+   Responsive Adjustments
+   ========================================================================= */
+
+@media (max-width: 768px) {
+    .container {
+        padding: 20px;
+        border-radius: var(--radius-md);
+    }
+
+    .user-info {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
+
+    .match-teams {
+        flex-direction: column;
+    }
+
+    .match-vs {
+        margin: 10px 0;
+    }
+
+    .bet-history-header {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
+}
+
+/* =========================================================================
+   RTX Software Store Styles
+   ========================================================================= */
+.rtx-store-container {
+    background: #050505;
+    color: #e0e0e0;
+    border-radius: 15px;
+    padding: 30px;
+    border: 1px solid #1f1f1f;
+    box-shadow: 0 0 40px rgba(0, 255, 255, 0.05);
+}
+
+.rtx-store-header {
+    text-align: center;
+    margin-bottom: 40px;
+    border-bottom: 2px solid #1f1f1f;
+    padding-bottom: 20px;
+}
+
+.rtx-store-header h2 {
+    font-size: 2.5rem;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+    background: linear-gradient(90deg, #00ffff, #ff00ff, #00ffff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: gradientFlow 5s ease infinite;
+    background-size: 200% auto;
+}
+
+@keyframes gradientFlow {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+.rtx-badges {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 15px;
+    flex-wrap: wrap;
+}
+
+.rtx-badge {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    color: #aaa;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.rtx-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 30px;
+}
+
+.rtx-card {
+    background: #0f0f0f;
+    border: 1px solid #222;
+    border-radius: 10px;
+    padding: 25px;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+}
+
+.rtx-card:hover {
+    transform: translateY(-5px);
+    border-color: #333;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.rtx-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: var(--card-color, #fff);
+}
+
+.rtx-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.rtx-card-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #fff;
+}
+
+.rtx-card-status {
+    font-size: 0.8rem;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.rtx-card-desc {
+    color: #888;
+    font-size: 0.95rem;
+    margin-bottom: 20px;
+    line-height: 1.5;
+    flex-grow: 1;
+}
+
+.rtx-features {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 25px 0;
+}
+
+.rtx-features li {
+    font-size: 0.85rem;
+    color: #aaa;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.rtx-features li::before {
+    content: '✓';
+    color: #10b981;
+}
+
+.rtx-buy-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #fff;
+    padding: 12px;
+    border-radius: 6px;
+    width: 100%;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.rtx-buy-btn:hover {
+    background: var(--card-color, #fff);
+    color: #000;
+}
+
+/* =========================================================================
+   Hacker Theme (Invite & RTX Page)
+   ========================================================================= */
+.hacker-theme * {
+    font-family: 'Courier New', Courier, monospace !important;
+}
+
+.hacker-theme {
+    background-color: #0a0a0a !important;
+    color: #00ff00 !important;
+    position: relative;
+    overflow: hidden;
+    padding: 20px;
+    border-radius: 8px;
+    margin-top: 15px;
+}
+
+.hacker-theme::before {
+    content: " ";
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+    z-index: 2;
+    background-size: 100% 2px, 3px 100%;
+    pointer-events: none;
+}
+
+.hacker-header {
+    border-bottom: 2px solid #00ff00 !important;
+    background: #050505 !important;
+    position: relative;
+    padding-right: 60px;
+    /* Space for the absolute button */
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.hacker-btn {
+    background: transparent !important;
+    border: 1px solid #00ff00 !important;
+    color: #00ff00 !important;
+    text-transform: uppercase;
+}
+
+.hacker-btn:hover {
+    background: #00ff00 !important;
+    color: #000 !important;
+    box-shadow: 0 0 10px #00ff00;
+}
+
+/* Kebab Menu (3-dot) */
+.kebab-menu-container {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+}
+
+.kebab-btn {
+    background: transparent;
+    border: none;
+    color: #00ff00;
+    font-size: 2.5rem;
+    /* make it larger */
+    cursor: pointer;
+    line-height: 1;
+    padding: 0 15px;
+    z-index: 10;
+}
+
+.kebab-btn:focus {
+    outline: none;
+}
+
+.kebab-dropdown {
+    position: absolute;
+    right: 0;
+    top: 100%;
+    margin-top: 5px;
+    background: #050505;
+    border: 1px solid #00ff00;
+    border-radius: 4px;
+    width: 200px;
+    box-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+}
+
+.kebab-dropdown button {
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid #113311;
+    color: #00ff00;
+    padding: 12px 15px;
+    text-align: left;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.kebab-dropdown button:last-child {
+    border-bottom: none;
+}
+
+.kebab-dropdown button:hover {
+    background: #00ff00;
+    color: #000;
+}
+
+/* Terminal Input */
+.terminal-container {
+    max-width: 600px;
+    margin: 0 auto;
+    background: #050505;
+    border: 1px solid #00ff00;
+    padding: 30px;
+    border-radius: 5px;
+    box-shadow: inset 0 0 20px rgba(0, 255, 0, 0.1);
+}
+
+.terminal-prompt {
+    color: #00ff00;
+    text-align: left;
+    margin-bottom: 10px;
+    font-size: 1.1rem;
+}
+
+.hacker-input {
+    background: transparent !important;
+    border: none !important;
+    border-bottom: 2px solid #00ff00 !important;
+    border-radius: 0 !important;
+    color: #00ff00 !important;
+    box-shadow: none !important;
+    padding-left: 0 !important;
+    font-size: 1.5rem !important;
+}
+
+.hacker-input:focus {
+    box-shadow: 0 5px 15px -10px #00ff00 !important;
+}
+
+.hacker-submit-btn {
+    background: transparent !important;
+    color: #00ff00 !important;
+    border: 1px dashed #00ff00 !important;
+}
+
+.hacker-submit-btn:hover {
+    background: rgba(0, 255, 0, 0.2) !important;
+    box-shadow: 0 0 15px rgba(0, 255, 0, 0.5) !important;
+}
+
+.terminal-output {
+    margin-top: 20px;
+    text-align: left;
+    color: #00ff00;
+    min-height: 50px;
+}
+
+.glitch-text {
+    position: relative;
+    display: inline-block;
+    color: #00ff00;
+}
+
+.glitch-text::before,
+.glitch-text::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.glitch-text::before {
+    left: 2px;
+    text-shadow: -1px 0 red;
+    clip: rect(24px, 550px, 90px, 0);
+    animation: glitch-anim 2s infinite linear alternate-reverse;
+}
+
+.glitch-text::after {
+    left: -2px;
+    text-shadow: -1px 0 blue;
+    clip: rect(85px, 550px, 140px, 0);
+    animation: glitch-anim 2.5s infinite linear alternate-reverse;
+}
+
+@keyframes glitch-anim {
+    0% {
+        clip: rect(10px, 9999px, 86px, 0);
+    }
+
+    5% {
+        clip: rect(66px, 9999px, 12px, 0);
+    }
+
+    10% {
+        clip: rect(28px, 9999px, 88px, 0);
+    }
+
+    15% {
+        clip: rect(4px, 9999px, 50px, 0);
+    }
+
+    20% {
+        clip: rect(32px, 9999px, 73px, 0);
+    }
+
+    25% {
+        clip: rect(72px, 9999px, 3px, 0);
+    }
+
+    30% {
+        clip: rect(58px, 9999px, 50px, 0);
+    }
+
+    100% {
+        clip: rect(10px, 9999px, 86px, 0);
+    }
+}

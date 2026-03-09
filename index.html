@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RTX Software | Premium</title>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Firebase SDK v8 (compat) -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+</head>
+
+<body>
+    <!-- Arka Plan Müziği -->
+    <audio id="bgMusic" loop autoplay>
+        <source src="champions-league.mp3" type="audio/mpeg">
+    </audio>
+    <!-- Giriş/Kayıt Formu -->
+    <div id="authContainer" class="auth-container">
+        <div class="auth-box">
+            <h2 id="authTitle">Giriş Yap</h2>
+
+            <!-- Giriş Formu -->
+            <form id="loginForm" class="auth-form">
+                <input type="text" id="loginName" placeholder="👤 İsim" required>
+                <input type="password" id="loginPassword" placeholder="🔒 Şifre" required>
+                <button type="submit" class="auth-button">Giriş Yap</button>
+                <p class="auth-switch">Hesabın yok mu? <span onclick="showRegister()">Kayıt Ol</span></p>
+            </form>
+
+            <!-- Kayıt Formu -->
+            <form id="registerForm" class="auth-form" style="display: none;">
+                <input type="text" id="registerName" placeholder="👤 İsim" required>
+                <input type="password" id="registerPassword" placeholder="🔒 Şifre" required>
+                <button type="submit" class="auth-button">Kayıt Ol</button>
+                <p class="auth-switch">Zaten hesabın var mı? <span onclick="showLogin()">Giriş Yap</span></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Ana Sayfa -->
+    <!-- Admin Paneli -->
+    <div class="admin-panel" id="adminPanel" style="display: none;">
+        <div class="admin-header">
+            <h1>🔐 Admin Paneli</h1>
+            <button onclick="logout()" class="logout-button">Çıkış Yap</button>
+        </div>
+
+        <div class="admin-stats">
+            <div class="stat-card">
+                <h3>👥 Toplam Kullanıcı</h3>
+                <p id="totalUsers">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>💰 Toplam Bakiye</h3>
+                <p id="totalBalance">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>🎲 Toplam Bahis</h3>
+                <p id="totalBets">0</p>
+            </div>
+        </div>
+
+        <div class="users-table-container">
+            <h2>📋 Kayıtlı Kullanıcılar</h2>
+            <table class="users-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>👤 İsim</th>
+                        <th>⚙️ Detaylar</th>
+                    </tr>
+                </thead>
+                <tbody id="usersTableBody">
+                    <!-- Kullanıcılar buraya eklenecek -->
+                </tbody>
+            </table>
+        </div>
+        <div class="invite-codes-container"
+            style="margin-top: 20px; text-align: center; background: #222; padding: 20px; border-radius: 10px;">
+            <h2>🎟️ Davet Kodları</h2>
+            <button onclick="generateInviteCode()" class="admin-btn edit-btn"
+                style="padding: 10px 20px; font-size: 1.2em;">Yeni Davet Kodu Oluştur</button>
+            <div id="generatedCodeDisplay"
+                style="margin-top: 15px; font-size: 1.5em; color: #00ffff; font-weight: bold;"></div>
+            <div style="margin-top: 20px; text-align: left;">
+                <h3>Aktif Kodlar</h3>
+                <ul id="activeCodesList" style="list-style: none; padding: 0; color: white;">
+                    <!-- Kodlar -->
+                </ul>
+            </div>
+        </div>
+
+        <!-- YENİ EKLENEN: Destek Talepleri Alanı (Admin) -->
+        <div class="support-tickets-container"
+            style="margin-top: 20px; text-align: left; background: #222; padding: 20px; border-radius: 10px;">
+            <h2>💬 Destek Talepleri</h2>
+            <div id="adminTicketsList" style="margin-top: 15px; max-height: 400px; overflow-y: auto;">
+                <!-- Talepler buraya yüklenecek -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin User Detail Modal -->
+    <div id="adminUserModal" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <span class="close" onclick="closeAdminUserModal()">&times;</span>
+            <h2 id="adminDetailUserName">Kullanıcı Detayı</h2>
+
+            <div
+                style="text-align: left; background: rgba(0,0,0,0.3); padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+                <p><strong>🔒 Şifre:</strong> <span id="adminDetailPassword"></span></p>
+                <p><strong>💰 Bakiye:</strong> <span id="adminDetailBalance"></span>
+                    <button class="admin-btn edit-btn" id="editUserBalanceModalBtn"
+                        style="padding: 5px 10px; margin-left: 10px; font-size: 0.8rem;">Düzenle</button>
+                </p>
+                <p><strong>⛔ Durum:</strong> <span id="adminDetailBanStatus">Aktif</span></p>
+                <p><strong>🎟️ Kullanılan Kod:</strong> <span id="adminDetailInviteCode">Yok</span> <span
+                        id="adminDetailRtxStatus" style="color: #10b981; font-size: 0.8rem; margin-left:10px;"></span>
+                </p>
+            </div>
+
+            <div style="text-align: left;">
+                <h3>🎲 Son Bahisler/İşlemler</h3>
+                <ul id="adminDetailHistory"
+                    style="list-style: none; padding: 0; max-height: 200px; overflow-y: auto; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 5px;">
+                </ul>
+            </div>
+
+            <div style="margin-top: 20px; display: flex; gap: 10px;">
+                <button id="banUserBtn" class="admin-btn delete-btn" onclick="toggleBanUser()" style="flex: 1;">Hesabı
+                    Yasakla / Ban Kaldır</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overlay -->
+    <div class="menu-overlay" id="menuOverlay"></div>
+
+    <!-- Hamburger Menü -->
+    <div class="hamburger-menu" id="hamburgerMenu" onclick="toggleMenu()" style="display: none;">
+        <div class="line"></div>
+        <div class="line"></div>
+        <div class="line"></div>
+    </div>
+
+    <!-- Yan Menü -->
+    <div class="side-menu" id="sideMenu">
+        <div class="menu-header">
+            <h3>📋 Menü</h3>
+            <span class="close-menu" onclick="toggleMenu()">&times;</span>
+        </div>
+        <div class="menu-items">
+            <div class="menu-item" onclick="showMainPage(); toggleMenu();">🏠 Ana Sayfa</div>
+            <div class="menu-item" onclick="showShopPage(); toggleMenu();">🛒 Mağaza (Shop)</div>
+            <div class="menu-item" onclick="showOrdersPage(); toggleMenu();">📦 Siparişlerim</div>
+            <div class="menu-item" onclick="showMatchPage(); toggleMenu();">⚽ Maç Bahis</div>
+            <div class="menu-item" onclick="showBetHistory(); toggleMenu();">📊 Bahis Geçmişi</div>
+            <div class="menu-item" onclick="showAviatorPage(); toggleMenu();">✈️ Aviator Oyunu</div>
+            <div class="menu-item" onclick="showMinesPage(); toggleMenu();">💣 Mayın Oyunu</div>
+            <div class="menu-item" onclick="showBlackjackPage(); toggleMenu();">🃏 AI Blackjack</div>
+            <div class="menu-item" onclick="showDicePage(); toggleMenu();">🎲 Zar Oyunu</div>
+            <div class="menu-item" onclick="showCoinFlipPage(); toggleMenu();">🪙 Yazı Tura</div>
+
+            <div class="menu-item" onclick="showSpinWheelPage(); toggleMenu();">🎡 Günlük Çark</div>
+            <div class="menu-item" onclick="showRoulettePage(); toggleMenu();">🎰 Rulet</div>
+            <div class="menu-item" onclick="showSlotPage(); toggleMenu();">🎰 Slot Makinesi</div>
+            <div class="menu-item" onclick="showHighLowPage(); toggleMenu();">🃏 Alt-Üst</div>
+            <div class="menu-item" onclick="showChestPage(); toggleMenu();">📦 Kutu Açmaca</div>
+            <div class="menu-item" style="color: #00ffff; font-weight: bold;" onclick="showInvitePage(); toggleMenu();">
+                🎟️ Davet Kodu Gir</div>
+            <div class="menu-item" onclick="showSupportPage(); toggleMenu();">💬 Destek Talebi</div>
+            <div class="menu-item" onclick="alert('💰 Bakiye: ' + currentUser.balance); toggleMenu();">💰 Bakiye</div>
+            <div class="menu-item" onclick="alert('⚙️ Ayarlar'); toggleMenu();">⚙️ Ayarlar</div>
+            <div class="menu-item" onclick="logout()">🚪 Çıkış Yap</div>
+        </div>
+    </div>
+
+    <div class="container" id="mainContainer" style="display: none;">
+
+        <h1>RTX Software</h1>
+
+        <div class="user-info">
+            <span id="userName">👤 Hoş geldin!</span>
+            <div class="balance-container">
+                <img src="logo.jpg" alt="Logo" class="balance-logo">
+                <span id="userBalance" class="balance-amount">2000</span>
+            </div>
+            <button onclick="logout()" class="logout-button">Çıkış Yap</button>
+        </div>
+
+        <!-- Bahis Geçmişi Sayfası -->
+        <div id="betHistoryPage" style="display: none;">
+            <div class="bet-history-header">
+                <h2>📊 Bahis Geçmişim</h2>
+                <button onclick="showMainPage()" class="back-button">🏠 Ana Sayfa</button>
+            </div>
+
+            <div class="bet-history-stats">
+                <div class="history-stat">
+                    <h3>🎲 Toplam Bahis</h3>
+                    <p id="totalBetsCount">0</p>
+                </div>
+                <div class="history-stat">
+                    <h3>💸 Toplam Harcama</h3>
+                    <p id="totalSpent">0</p>
+                </div>
+            </div>
+
+            <div class="bet-history-list" id="betHistoryList">
+                <!-- Bahisler buraya eklenecek -->
+            </div>
+        </div>
+
+        <!-- Aviator Oyunu Sayfası -->
+        <div id="aviatorPage" style="display: none;">
+            <div class="bet-history-header">
+                <h2>✈️ Aviator Oyunu</h2>
+                <button onclick="showMainPage()" class="back-button">🏠 Ana Sayfa</button>
+            </div>
+
+            <div class="aviator-container">
+                <div class="aviator-screen" id="aviatorScreen">
+                    <div id="aviatorPlane"
+                        style="font-size: 60px; position: absolute; bottom: 20px; left: 20px; transition: all 0.1s; display: none;">
+                        🚀</div>
+                    <div class="multiplier-display" id="aviatorMultiplier">1.00x</div>
+                    <div class="crash-message" id="aviatorCrash" style="display: none;">UÇTU!</div>
+                </div>
+
+                <div class="aviator-controls">
+                    <div class="bet-input-container">
+                        <label for="aviatorBetAmount">Bahis Miktarı:</label>
+                        <input type="number" id="aviatorBetAmount" placeholder="Miktar girin" min="1" max="99999">
+                    </div>
+                    <button id="aviatorBetBtn" class="confirm-bet-button" onclick="startAviatorBet()">💰 Bahis
+                        Yap</button>
+                    <button id="aviatorCashoutBtn" class="bet-button"
+                        style="display: none; background: #00cc66; width: 100%; margin-top: 10px;"
+                        onclick="cashoutAviator()">💵 Bozdur</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Günlük Çark Sayfası -->
+        <div id="spinWheelPage" style="display: none;">
+            <div class="bet-history-header">
+                <h2>🎡 Günlük Çark</h2>
+                <button onclick="showMainPage()" class="back-button">🏠 Ana Sayfa</button>
+            </div>
+
+            <div class="spin-wheel-container" style="text-align: center; padding: 20px;">
+                <p id="spinMessage"
+                    style="color: var(--primary); font-size: 1.2rem; margin-bottom: 20px; font-weight: bold;">
+                    Her gün 1 kez ücretsiz çevir ve kazan!</p>
+
+                <div class="wheel-box"
+                    style="position: relative; width: 300px; height: 300px; margin: 0 auto; border-radius: 50%; border: 5px solid var(--accent); overflow: hidden;">
+                    <div class="wheel-marker"
+                        style="position: absolute; top: -10px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-top: 30px solid var(--warning); z-index: 10; filter: drop-shadow(0 0 5px var(--warning));">
+                    </div>
+
+                    <div id="wheel" style="width: 100%; height: 100%; border-radius: 50%; position: relative; transition: transform 4s cubic-bezier(0.17, 0.67, 0.1, 1); background: conic-gradient(
+                        var(--danger) 0deg 40deg,
+                        var(--bg-base) 40deg 80deg,
+                        var(--primary) 80deg 120deg,
+                        var(--bg-base) 120deg 160deg,
+                        var(--accent) 160deg 200deg,
+                        var(--bg-base) 200deg 240deg,
+                        var(--warning) 240deg 280deg,
+                        #ff00ff 280deg 320deg,
+                        #00ffff 320deg 360deg
+                    );">
+                        <!-- Sectors added via CSS/JS logic for precision. We'll use conic-gradient for simplicity and JS for calculation -->
+                        <div
+                            style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform: rotate(20deg);">
+                            <div
+                                style="position: absolute; top: 12%; left: 50%; transform: translateX(-50%); font-weight: bold; font-size: 1.2em; text-shadow: 1px 1px 2px black; color: white;">
+                                1000💰</div>
+                        </div>
+                        <div
+                            style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform: rotate(60deg);">
+                            <div
+                                style="position: absolute; top: 12%; left: 50%; transform: translateX(-50%); font-weight: bold; font-size: 1.2em; text-shadow: 1px 1px 2px black; color: white;">
+                                BOŞ</div>
+                        </div>
+                        <div
+                            style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform: rotate(100deg);">
+                            <div
+                                style="position: absolute; top: 12%; left: 50%; transform: translateX(-50%); font-weight: bold; font-size: 1.2em; text-shadow: 1px 1px 2px black; color: white;">
+                                50000💸</div>
+                        </div>
+                        <div
+                            style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform: rotate(140deg);">
+                            <div
+                                style="position: absolute; top: 12%; left: 50%; transform: translateX(-50%); font-weight: bold; font-size: 1.2em; text-shadow: 1px 1px 2px black; color: white;">
+                                BOŞ</div>
+                        </div>
+                        <div
+                            style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform: rotate(180deg);">
+                            <div
+                                style="position: absolute; top: 12%; left: 50%; transform: translateX(-50%); font-weight: bold; font-size: 1.2em; text-shadow: 1px 1px 2px black; color: white;">
+                                200💰</div>
+                        </div>
+                        <div
+                            style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform: rotate(220deg);">
+                            <div
+                                style="position: absolute; top: 12%; left: 50%; transform: translateX(-50%); font-weight: bold; font-size: 1.2em; text-shadow: 1px 1px 2px black; color: white;">
+                                BOŞ</div>
+                        </div>
+                        <div
+                            style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform: rotate(260deg);">
+                            <div
+                                style="position: absolute; top: 12%; left: 50%; transform: translateX(-50%); font-weight: bold; font-size: 1.2em; text-shadow: 1px 1px 2px black; color: white;">
+                                2000💰</div>
+                        </div>
+                        <div
+                            style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform: rotate(300deg);">
+                            <div
+                                style="position: absolute; top: 12%; left: 50%; transform: translateX(-50%); font-weight: bold; font-size: 1.2em; text-shadow: 1px 1px 2px black; color: white;">
+                                100💰</div>
+                        </div>
+                        <div
+                            style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform: rotate(340deg);">
+                            <div
+                                style="position: absolute; top: 12%; left: 50%; transform: translateX(-50%); font-weight: bold; font-size: 1.2em; text-shadow: 1px 1px 2px black; color: white;">
+                                500💰</div>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="spinBtn" class="confirm-bet-button" style="margin-top: 30px;" onclick="spinWheel()">🎡 Çarkı
+                    Çevir</button>
+            </div>
+        </div>
+
+        <!-- Mayın Oyunu Sayfası -->
+        <div id="minesPage" style="display: none;">
+            <div class="bet-history-header">
+                <h2>💣 Mayın Oyunu</h2>
+                <button onclick="showMainPage()" class="back-button">🏠 Ana Sayfa</button>
+            </div>
+
+            <div class="aviator-container" style="flex-direction: row; flex-wrap: wrap; gap: 20px;">
+                <div class="aviator-controls" style="flex: 1; min-width: 250px;">
+                    <div class="bet-input-container">
+                        <label for="minesBetAmount">Bahis Miktarı:</label>
+                        <input type="number" id="minesBetAmount" placeholder="Miktar girin" min="1" max="99999"
+                            value="10">
+                    </div>
+                    <div class="bet-input-container" style="margin-top: 15px;">
+                        <label for="minesCount">Mayın Sayısı (1-24):</label>
+                        <select id="minesCount"
+                            style="width: 100%; padding: 10px; background: #333; color: white; border: 1px solid #ff00ff; border-radius: 5px;">
+                            <option value="1">1</option>
+                            <option value="3" selected>3</option>
+                            <option value="5">5</option>
+                            <option value="10">10</option>
+                            <option value="15">15</option>
+                            <option value="20">20</option>
+                            <option value="24">24</option>
+                        </select>
+                    </div>
+                    <button id="minesBetBtn" class="confirm-bet-button" style="margin-top: 20px;"
+                        onclick="startMinesBet()">💰 Bahis Yap</button>
+                    <button id="minesCashoutBtn" class="bet-button"
+                        style="display: none; background: #00cc66; width: 100%; margin-top: 10px;"
+                        onclick="cashoutMines()">💵 Bozdur (<span id="minesCurrentWin">0</span>)</button>
+
+                    <div id="minesMultiplierDisplay"
+                        style="margin-top: 20px; font-size: 1.2em; color: #00ffff; text-align: center; display: none;">
+                        Çarpan: <span id="minesCurrentMultiplier">1.00</span>x
+                    </div>
+                </div>
+
+                <div class="mines-screen"
+                    style="flex: 2; min-width: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #111; border: 2px solid #ff00ff; border-radius: 10px; padding: 20px; box-shadow: 0 0 20px rgba(255,0,255,0.2);">
+                    <div id="minesGrid"
+                        style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; width: 100%; max-width: 400px; aspect-ratio: 1/1;">
+                        <!-- JS ile 25 hücre buraya eklenecek -->
+                    </div>
+                    <!-- Overlay message -->
+                    <div id="minesOverlayMsg"
+                        style="position: absolute; display: none; background: rgba(0,0,0,0.8); padding: 20px 40px; border-radius: 10px; color: white; font-size: 2em; font-weight: bold; text-shadow: 0 0 10px currentColor; z-index: 10;">
+                        KAZANDIN!
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Blackjack Sayfası -->
+        <div id="blackjackPage" style="display: none;">
+            <div class="bet-history-header">
+                <h2>🃏 AI Blackjack</h2>
+                <button onclick="showMainPage()" class="back-button">🏠 Ana Sayfa</button>
+            </div>
+
+            <div class="blackjack-container"
+                style="background: #0b2d15; border: 3px solid #b8860b; border-radius: 15px; padding: 20px; box-shadow: 0 0 30px rgba(184, 134, 11, 0.3);">
+
+                <!-- Masa Ortası / Mesaj -->
+                <div id="bjMessage"
+                    style="color: #FFD700; font-size: 1.5em; text-align: center; margin-bottom: 20px; text-shadow: 1px 1px 5px black; min-height: 1.5em;">
+                    Bahis yap ve oynamaya başla!
+                </div>
+
+                <!-- Kurpiyer (AI) -->
+                <div class="bj-player-area" style="text-align: center; margin-bottom: 30px;">
+                    <h3 style="color: white; margin-bottom: 10px;">🤖 Kurpiyer <span id="dealerScore"
+                            style="color: #aaa; font-size: 0.8em;">(0)</span></h3>
+                    <div id="dealerCards"
+                        style="display: flex; justify-content: center; gap: -20px; min-height: 120px;">
+                        <!-- Kartlar buraya gelecek -->
+                    </div>
+                </div>
+
+                <!-- Oyuncu -->
+                <div class="bj-player-area" style="text-align: center; margin-bottom: 30px;">
+                    <h3 style="color: white; margin-bottom: 10px;">👤 Sen <span id="playerScore"
+                            style="color: #aaa; font-size: 0.8em;">(0)</span></h3>
+                    <div id="playerCards"
+                        style="display: flex; justify-content: center; gap: -20px; min-height: 120px;">
+                        <!-- Kartlar buraya gelecek -->
+                    </div>
+                </div>
+
+                <!-- Kontroller -->
+                <div class="bj-controls"
+                    style="display: flex; flex-direction: column; gap: 10px; max-width: 400px; margin: 0 auto; background: rgba(0,0,0,0.5); padding: 15px; border-radius: 10px;">
+                    <div id="bjBettingControls" style="display: flex; gap: 10px;">
+                        <input type="number" id="bjBetAmount" placeholder="Bahis" min="1"
+                            style="flex: 1; padding: 10px; background: #222; color: white; border: 1px solid #b8860b; border-radius: 5px; margin-bottom: 0;">
+                        <button onclick="startBlackjack()"
+                            style="flex: 1; background: #b8860b; color: white; border: none; padding: 10px; border-radius: 5px; cursor: pointer; font-weight: bold;">Dağıt</button>
+                    </div>
+
+                    <div id="bjActionControls" style="display: none; gap: 10px;">
+                        <button onclick="hitBlackjack()"
+                            style="flex: 1; background: #28a745; color: white; border: none; padding: 10px; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 1.2em;">➕
+                            Kart İste</button>
+                        <button onclick="standBlackjack()"
+                            style="flex: 1; background: #dc3545; color: white; border: none; padding: 10px; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 1.2em;">✋
+                            Bekle (Stand)</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Zar Oyunu (Dice) Sayfası -->
+        <div id="dicePage" style="display: none;">
+            <div class="bet-history-header">
+                <h2>🎲 Zar Oyunu</h2>
+                <button onclick="showMainPage()" class="back-button">🏠 Ana Sayfa</button>
+            </div>
+            <div class="dice-container"
+                style="background: var(--bg-surface); padding: 30px; border-radius: var(--radius-lg); border: var(--glass-border); max-width: 600px; margin: 0 auto;">
+                <div id="diceResultBox"
+                    style="font-size: 4rem; text-align: center; margin-bottom: 20px; font-weight: bold; background: rgba(0,0,0,0.3); border-radius: var(--radius-md); padding: 20px; border: 2px solid rgba(255,255,255,0.1);">
+                    00.00
+                </div>
+
+                <div
+                    style="display: flex; justify-content: space-between; margin-bottom: 20px; background: rgba(0,0,0,0.2); padding: 15px; border-radius: var(--radius-sm);">
+                    <div style="text-align: center;">
+                        <div style="color: var(--text-muted); font-size: 0.9em; margin-bottom: 5px;">Kazanma Şansı</div>
+                        <div id="diceWinChanceUI" style="color: var(--primary); font-size: 1.5em; font-weight: bold;">
+                            49.5%</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="color: var(--text-muted); font-size: 0.9em; margin-bottom: 5px;">Çarpan</div>
+                        <div id="diceMultiplierUI" style="color: var(--warning); font-size: 1.5em; font-weight: bold;">
+                            2.00x</div>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 30px;">
+                    <label for="diceSlider"
+                        style="display: block; color: var(--text-muted); margin-bottom: 15px;">Kazanma Oranını
+                        Seçin:</label>
+                    <input type="range" id="diceSlider" min="1" max="98" value="50.5" step="0.5"
+                        style="width: 100%; cursor: pointer;" oninput="updateDiceValues()">
+                    <div
+                        style="display: flex; justify-content: space-between; margin-top: 10px; font-size: 0.8em; color: var(--text-muted);">
+                        <span>Zor Kazan / Yüksek Çarpan</span>
+                        <span>Kolay Kazan / Düşük Çarpan</span>
+                    </div>
+                </div>
+
+                <div class="bet-input-container" style="margin: 0 0 20px 0;">
+                    <label for="diceBetAmount">Bahis Miktarı:</label>
+                    <input type="number" id="diceBetAmount" placeholder="Miktar girin" min="1" max="99999" value="10">
+                </div>
+
+                <div style="display: flex; gap: 10px;">
+                    <button class="confirm-bet-button"
+                        style="margin-top: 0; background: linear-gradient(135deg, var(--danger), #b91c1c);"
+                        onclick="rollDice('under')">⬇️ Altında Gelir (<span id="diceUnderTarget">50.50</span>)</button>
+                    <button class="confirm-bet-button"
+                        style="margin-top: 0; background: linear-gradient(135deg, var(--primary), #059669);"
+                        onclick="rollDice('over')">⬆️ Üstünde Gelir (<span id="diceOverTarget">49.50</span>)</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Yazı Tura (Coin Flip) Sayfası -->
+        <div id="coinFlipPage" style="display: none;">
+            <div class="bet-history-header">
+                <h2>🪙 Yazı Tura</h2>
+                <button onclick="showMainPage()" class="back-button">🏠 Ana Sayfa</button>
+            </div>
+
+            <div class="coin-container"
+                style="background: var(--bg-surface); padding: 40px 20px; border-radius: var(--radius-lg); border: var(--glass-border); max-width: 500px; margin: 0 auto; text-align: center;">
+                <div class="coin-wrapper"
+                    style="perspective: 1000px; margin: 0 auto 40px auto; width: 150px; height: 150px;">
+                    <div id="coin"
+                        style="width: 100%; height: 100%; position: relative; transition: transform 3s cubic-bezier(0.17, 0.67, 0.1, 1); transform-style: preserve-3d;">
+                        <div class="coin-face coin-heads"
+                            style="position: absolute; width: 100%; height: 100%; backface-visibility: hidden; background: linear-gradient(135deg, #FFD700, #FFA500); border-radius: 50%; border: 5px solid #fff; display: flex; justify-content: center; align-items: center; font-size: 2rem; font-weight: bold; color: #000; box-shadow: inset 0 0 10px rgba(0,0,0,0.5);">
+                            YAZI</div>
+                        <div class="coin-face coin-tails"
+                            style="position: absolute; width: 100%; height: 100%; backface-visibility: hidden; background: #e2e8f0; border-radius: 50%; border: 5px solid #fff; display: flex; justify-content: center; align-items: center; font-size: 2rem; font-weight: bold; color: #000; box-shadow: inset 0 0 10px rgba(0,0,0,0.5); transform: rotateY(180deg);">
+                            TURA</div>
+                    </div>
+                </div>
+
+                <div id="coinMessage"
+                    style="color: var(--primary); font-size: 1.5rem; margin-bottom: 20px; font-weight: bold; min-height: 2em;">
+                    Bahsini yap ve tarafını seç!
+                </div>
+
+                <div class="bet-input-container" style="margin: 0 0 20px 0;">
+                    <label for="coinBetAmount">Bahis Miktarı (Çarpan: 1.95x):</label>
+                    <input type="number" id="coinBetAmount" placeholder="Miktar girin" min="1" max="99999" value="10">
+                </div>
+
+                <div style="display: flex; gap: 15px;">
+                    <button class="confirm-bet-button"
+                        style="margin-top: 0; background: linear-gradient(135deg, #FFD700, #F59E0B);"
+                        onclick="flipCoin('heads')">🪙 YAZI SEÇ</button>
+                    <button class="confirm-bet-button"
+                        style="margin-top: 0; background: linear-gradient(135deg, #94a3b8, #64748b);"
+                        onclick="flipCoin('tails')">🪙 TURA SEÇ</button>
+                </div>
+            </div>
+        </div>
+        <!-- Yeni 5 Oyun İçeriği -->
+
+        <!-- Rulet Oyunu -->
+        <div id="roulettePage" style="display: none;">
+            <div class="bet-history-header">
+                <h2>🎰 Rulet</h2>
+                <button onclick="showMainPage()" class="back-button">🏠 Ana Sayfa</button>
+            </div>
+            <div class="roulette-container"
+                style="background: var(--bg-surface); padding: 30px; border-radius: var(--radius-lg); border: var(--glass-border); max-width: 600px; margin: 0 auto; text-align: center;">
+                <div id="rouletteResultBox"
+                    style="font-size: 3rem; margin-bottom: 20px; font-weight: bold; background: rgba(0,0,0,0.3); border-radius: var(--radius-md); padding: 20px; border: 2px solid rgba(255,255,255,0.1);">
+                    Dönen Çark
+                </div>
+                <div class="bet-input-container" style="margin: 0 0 20px 0;">
+                    <label for="rouletteBetAmount">Bahis Miktarı:</label>
+                    <input type="number" id="rouletteBetAmount" placeholder="Miktar girin" min="1" max="99999"
+                        value="10">
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button class="confirm-bet-button" style="background: #e11d48;" onclick="startRoulette('red')">🔴
+                        Kırmızı (2x)</button>
+                    <button class="confirm-bet-button" style="background: #111827;" onclick="startRoulette('black')">⚫
+                        Siyah (2x)</button>
+                    <button class="confirm-bet-button" style="background: #10b981;" onclick="startRoulette('green')">🟢
+                        Yeşil (14x)</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slot Makinesi -->
+        <div id="slotPage" style="display: none;">
+            <div class="bet-history-header">
+                <h2>🎰 Slot Makinesi</h2>
+                <button onclick="showMainPage()" class="back-button">🏠 Ana Sayfa</button>
+            </div>
+            <div class="slot-container"
+                style="background: var(--bg-surface); padding: 30px; border-radius: var(--radius-lg); border: var(--glass-border); max-width: 600px; margin: 0 auto; text-align: center;">
+                <div id="slotReels"
+                    style="display: flex; justify-content: center; gap: 20px; font-size: 5rem; background: rgba(0,0,0,0.5); padding: 20px; border-radius: var(--radius-md); margin-bottom: 20px; border: 3px solid #FFD700;">
+                    <span id="reel1">🍒</span>
+                    <span id="reel2">🍒</span>
+                    <span id="reel3">🍒</span>
+                </div>
+                <div id="slotMessage"
+                    style="color: var(--warning); font-size: 1.5rem; margin-bottom: 20px; font-weight: bold; min-height: 2em;">
+                    Bahsini yap ve kolu çek!</div>
+                <div class="bet-input-container" style="margin: 0 0 20px 0;">
+                    <label for="slotBetAmount">Bahis Miktarı:</label>
+                    <input type="number" id="slotBetAmount" placeholder="Miktar girin" min="1" max="99999" value="10">
+                </div>
+                <button class="confirm-bet-button" style="background: linear-gradient(135deg, #FFD700, #F59E0B);"
+                    onclick="startSlotMachine()">🎰 Kolu Çek</button>
+            </div>
+        </div>
+
+        <!-- Alt-Üst Kart Oyunu -->
+        <div id="highLowPage" style="display: none;">
+            <div class="bet-history-header">
+                <h2>🃏 Alt-Üst</h2>
+                <button onclick="showMainPage()" class="back-button">🏠 Ana Sayfa</button>
+            </div>
+            <div class="highlow-container"
+                style="background: var(--bg-surface); padding: 30px; border-radius: var(--radius-lg); border: var(--glass-border); max-width: 600px; margin: 0 auto; text-align: center;">
+                <div style="font-size: 1.2rem; margin-bottom: 20px;">Sıradaki kart mevcut karttan büyük mü, küçük mü
+                    olacak?</div>
+                <div id="hlCurrentCard"
+                    style="font-size: 6rem; background: #fff; color: #000; width: 120px; height: 160px; margin: 0 auto; display: flex; align-items: center; justify-content: center; border-radius: 10px; border: 2px solid #ccc; box-shadow: 0 0 15px rgba(255,255,255,0.2);">
+                    🂠</div>
+                <div id="hlMessage"
+                    style="color: #00ffff; font-size: 1.5rem; margin: 20px 0; font-weight: bold; min-height: 2em;">Önce
+                    bahis yapın!</div>
+
+                <div class="bet-input-container" style="margin: 0 0 20px 0;">
+                    <label for="hlBetAmount">Bahis Miktarı:</label>
+                    <input type="number" id="hlBetAmount" placeholder="Miktar girin" min="1" max="99999" value="10">
+                </div>
+                <button id="hlStartBtn" class="confirm-bet-button" style="margin-bottom: 10px;"
+                    onclick="startHighLow()">Oyuna Başla</button>
+                <div id="hlControls" style="display: none; gap: 10px; justify-content: center;">
+                    <button class="confirm-bet-button" style="background: #10b981; flex: 1;"
+                        onclick="guessHighLow('high')">⬆️ DAHA BÜYÜK (1.95x)</button>
+                    <button class="confirm-bet-button" style="background: #ef4444; flex: 1;"
+                        onclick="guessHighLow('low')">⬇️ DAHA KÜÇÜK (1.95x)</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kutu Açmaca -->
+        <div id="chestPage" style="display: none;">
+            <div class="bet-history-header">
+                <h2>📦 Kutu Açmaca</h2>
+                <button onclick="showMainPage()" class="back-button">🏠 Ana Sayfa</button>
+            </div>
+            <div class="chest-container"
+                style="background: var(--bg-surface); padding: 30px; border-radius: var(--radius-lg); border: var(--glass-border); max-width: 600px; margin: 0 auto; text-align: center;">
+                <div id="chestMessage"
+                    style="color: var(--primary); font-size: 1.5rem; margin-bottom: 20px; font-weight: bold; min-height: 2em;">
+                    Bahsini yap ve bir kutu seç!</div>
+                <div class="bet-input-container" style="margin: 0 0 20px 0;">
+                    <label for="chestBetAmount">Bahis Miktarı:</label>
+                    <input type="number" id="chestBetAmount" placeholder="Miktar girin" min="1" max="99999" value="10">
+                </div>
+                <button id="chestStartBtn" class="confirm-bet-button" style="margin-bottom: 20px;"
+                    onclick="startChestGame()">🎁 Oyunu Başlat</button>
+
+                <div id="chestGrid" style="display: none; justify-content: center; gap: 20px;">
+                    <div class="chest" onclick="openChest(0)"
+                        style="font-size: 4rem; cursor: pointer; transition: transform 0.2s;">📦</div>
+                    <div class="chest" onclick="openChest(1)"
+                        style="font-size: 4rem; cursor: pointer; transition: transform 0.2s;">📦</div>
+                    <div class="chest" onclick="openChest(2)"
+                        style="font-size: 4rem; cursor: pointer; transition: transform 0.2s;">📦</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mağaza Sayfası -->
+        <div id="shopPage" style="display: none;">
+            <div class="bet-history-header">
+                <h2>🛒 RTX Mağaza</h2>
+                <button onclick="showMainPage()" class="back-button">🏠 Ana Sayfa</button>
+            </div>
+            <div class="shop-container"
+                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; padding: 20px;">
+
+                <div class="shop-item"
+                    style="background: var(--bg-surface); border: var(--glass-border); border-radius: var(--radius-md); padding: 30px; text-align: center; box-shadow: var(--shadow-soft);">
+                    <div style="font-size: 4rem; margin-bottom: 20px;">💳</div>
+                    <h3 style="color: var(--primary); font-size: 1.5rem; margin-bottom: 15px;">1 Adet CCS Card</h3>
+                    <p style="color: var(--text-muted); font-size: 1.2rem; margin-bottom: 25px; font-weight: bold;">
+                        Fiyat: 100,000 TL</p>
+                    <button class="confirm-bet-button" onclick="buyItem('1 Adet CCS Card', 100000)">Satın Al</button>
+                </div>
+
+                <div class="shop-item"
+                    style="background: var(--bg-surface); border: var(--glass-border); border-radius: var(--radius-md); padding: 30px; text-align: center; box-shadow: var(--shadow-soft);">
+                    <div style="font-size: 4rem; margin-bottom: 20px;">📧</div>
+                    <h3 style="color: var(--accent); font-size: 1.5rem; margin-bottom: 15px;">RTX Hotmail (1 Adet)</h3>
+                    <p style="color: var(--text-muted); font-size: 1.2rem; margin-bottom: 25px; font-weight: bold;">
+                        Fiyat: 500,000 TL</p>
+                    <button class="confirm-bet-button"
+                        style="background: linear-gradient(135deg, var(--accent), #4f46e5);"
+                        onclick="buyItem('RTX Hotmail 1 Adet', 500000)">Satın Al</button>
+                </div>
+
+                <div class="shop-item"
+                    style="background: var(--bg-surface); border: var(--glass-border); border-radius: var(--radius-md); padding: 30px; text-align: center; box-shadow: var(--shadow-soft);">
+                    <div style="font-size: 4rem; margin-bottom: 20px;">🏰</div>
+                    <h3 style="color: var(--warning); font-size: 1.5rem; margin-bottom: 15px;">RTX Disney Plus (1 Adet)
+                    </h3>
+                    <p style="color: var(--text-muted); font-size: 1.2rem; margin-bottom: 25px; font-weight: bold;">
+                        Fiyat: 200,000 TL</p>
+                    <button class="confirm-bet-button"
+                        style="background: linear-gradient(135deg, var(--warning), #d97706);"
+                        onclick="buyItem('RTX Disney Plus 1 Adet', 200000)">Satın Al</button>
+                </div>
+
+                <div class="shop-item"
+                    style="background: var(--bg-surface); border: var(--glass-border); border-radius: var(--radius-md); padding: 30px; text-align: center; box-shadow: var(--shadow-soft);">
+                    <div style="font-size: 4rem; margin-bottom: 20px;">🍿</div>
+                    <h3 style="color: var(--danger); font-size: 1.5rem; margin-bottom: 15px;">1 Adet RTX Netflix</h3>
+                    <p style="color: var(--text-muted); font-size: 1.2rem; margin-bottom: 25px; font-weight: bold;">
+                        Fiyat: 200,000 TL</p>
+                    <button class="confirm-bet-button"
+                        style="background: linear-gradient(135deg, var(--danger), #b91c1c);"
+                        onclick="buyItem('1 Adet RTX Netflix', 200000)">Satın Al</button>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- Siparişlerim Sayfası -->
+        <div id="ordersPage" style="display: none;">
+            <div class="bet-history-header">
+                <h2>📦 Siparişlerim</h2>
+                <button onclick="showMainPage()" class="back-button">🏠 Ana Sayfa</button>
+            </div>
+            <div class="shop-container" style="padding: 20px;">
+                <div id="ordersList" style="display: grid; gap: 15px;">
+                    <!-- Siparişler buraya yüklenecek -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Yeni Ana Sayfa İçeriği -->
+        <div id="mainContent" style="display: block;">
+            <div class="welcome-section">
+                <h2>Hoş Geldin, <span id="welcomeName">Oyuncu</span>!</h2>
+                <p>En iyi oranlar ve heyecan verici oyunlar seni bekliyor.</p>
+
+                <div class="home-grid">
+                    <div class="home-card" onclick="showMatchPage()">
+                        <div>
+                            <span class="icon">⚽</span>
+                            <h3>Maç Bahisleri</h3>
+                            <p>Günün en popüler maçlarına bahis yap.</p>
+                        </div>
+                        <button class="bet-button">➡️ Oyuna Git</button>
+                    </div>
+
+                    <div class="home-card" onclick="showAviatorPage()">
+                        <div>
+                            <span class="icon">✈️</span>
+                            <h3>Aviator Oyna</h3>
+                            <p>Çarpanı yakala, kazancını katla!</p>
+                        </div>
+                        <button class="bet-button">➡️ Oyuna Git</button>
+                    </div>
+
+                    <div class="home-card" onclick="showMinesPage()">
+                        <div>
+                            <span class="icon">💣</span>
+                            <h3>Mayın Oyunu</h3>
+                            <p>Mayınlara basmadan altınları topla!</p>
+                        </div>
+                        <button class="bet-button">➡️ Oyuna Git</button>
+                    </div>
+
+                    <div class="home-card" onclick="showBlackjackPage()">
+                        <div>
+                            <span class="icon">🃏</span>
+                            <h3>AI Blackjack</h3>
+                            <p>21'e ulaş, kurpiyeri alt et!</p>
+                        </div>
+                        <button class="bet-button">➡️ Oyuna Git</button>
+                    </div>
+
+                    <div class="home-card" onclick="showDicePage()" style="border-color: rgba(99, 102, 241, 0.4);">
+                        <div>
+                            <span class="icon">🎲</span>
+                            <h3 style="color: var(--accent);">Zar Oyunu</h3>
+                            <p>Kazanma oranını belirle ve zar at.</p>
+                        </div>
+                        <button class="bet-button"
+                            style="background: rgba(99, 102, 241, 0.1); border-color: rgba(99, 102, 241, 0.3); color: var(--accent);">➡️
+                            Oyuna Git</button>
+                    </div>
+
+                    <div class="home-card" onclick="showCoinFlipPage()" style="border-color: rgba(245, 158, 11, 0.4);">
+                        <div>
+                            <span class="icon">🪙</span>
+                            <h3 style="color: var(--warning);">Yazı Tura</h3>
+                            <p>%50 şansla hemen paranı 1.95x'e katla.</p>
+                        </div>
+                        <button class="bet-button"
+                            style="background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.3); color: var(--warning);">➡️
+                            Oyuna Git</button>
+                    </div>
+
+                    <div class="home-card" onclick="showRoulettePage()" style="border-color: rgba(255, 0, 0, 0.4);">
+                        <div>
+                            <span class="icon">🎰</span>
+                            <h3 style="color: #ff4444;">Rulet</h3>
+                            <p>Rengini seç ve çarkın durmasını bekle!</p>
+                        </div>
+                        <button class="bet-button"
+                            style="background: rgba(255, 0, 0, 0.1); border-color: rgba(255, 0, 0, 0.3); color: #ff4444;">➡️
+                            Oyuna Git</button>
+                    </div>
+                    <div class="home-card" onclick="showSlotPage()" style="border-color: rgba(255, 215, 0, 0.4);">
+                        <div>
+                            <span class="icon">🎰</span>
+                            <h3 style="color: #FFD700;">Slot Makinesi</h3>
+                            <p>3 aynı sembolü bul, büyük ödülü kazan.</p>
+                        </div>
+                        <button class="bet-button"
+                            style="background: rgba(255, 215, 0, 0.1); border-color: rgba(255, 215, 0, 0.3); color: #FFD700;">➡️
+                            Oyuna Git</button>
+                    </div>
+                    <div class="home-card" onclick="showHighLowPage()" style="border-color: rgba(0, 255, 255, 0.4);">
+                        <div>
+                            <span class="icon">🃏</span>
+                            <h3 style="color: #00ffff;">Alt-Üst</h3>
+                            <p>Sıradaki kart daha mı yüksek daha mı düşük?</p>
+                        </div>
+                        <button class="bet-button"
+                            style="background: rgba(0, 255, 255, 0.1); border-color: rgba(0, 255, 255, 0.3); color: #00ffff;">➡️
+                            Oyuna Git</button>
+                    </div>
+                    <div class="home-card" onclick="showChestPage()" style="border-color: rgba(16, 185, 129, 0.4);">
+                        <div>
+                            <span class="icon">📦</span>
+                            <h3 style="color: var(--primary);">Kutu Açmaca</h3>
+                            <p>Gizemli kutuyu aç ve süpriz çarpan kazan!</p>
+                        </div>
+                        <button class="bet-button"
+                            style="background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.3); color: var(--primary);">➡️
+                            Oyuna Git</button>
+                    </div>
+                </div>
+            </div>
+        </div> <!-- mainContent Bitişi -->
+
+        <!-- Maç Bahis Sayfası (Eski Ana Sayfa) -->
+        <div id="matchPage" style="display: none;">
+            <div class="matches-container" style="max-height: 80vh; overflow-y: auto;">
+                <!-- CANLI MAÇLAR -->
+                <h3 class="day-title" style="color: #ef4444; border-bottom-color: #ef4444;">🔴 ŞU AN CANLI</h3>
+                <div class="match-card" style="border: 1px solid #ef4444; box-shadow: 0 0 15px rgba(239, 68, 68, 0.2);">
+                    <div class="match-teams">
+                        <div class="match-team">
+                            <h3>� Chelsea</h3>
+                            <button class="bet-button" onclick="showBet('Chelsea', 1.45, 145)">Oran: %1.45</button>
+                        </div>
+                        <div class="match-vs">
+                            <span
+                                style="color: #ef4444; font-weight: bold; animation: pulse 1s infinite;">75'</span><br>
+                            <span style="font-size: 1.5rem;">2 - 1</span><br>
+                            <span class="match-time">Canlı</span>
+                        </div>
+                        <div class="match-team">
+                            <h3>🔴 Arsenal</h3>
+                            <button class="bet-button" onclick="showBet('Arsenal', 8.50, 850)">Oran: %8.50</button>
+                        </div>
+                    </div>
+                    <div class="match-draw">
+                        <button class="bet-button draw-btn" onclick="showBet('CHE - ARS Beraberlik', 4.20, 420)"
+                            style="background: linear-gradient(135deg, #ef4444, #b91c1c) !important;">🤝 Beraberlik:
+                            %4.20</button>
+                    </div>
+                </div>
+
+                <div class="match-card" style="border: 1px solid #ef4444; box-shadow: 0 0 15px rgba(239, 68, 68, 0.2);">
+                    <div class="match-teams">
+                        <div class="match-team">
+                            <h3>⚪ Real Madrid</h3>
+                            <button class="bet-button" onclick="showBet('Real Madrid', 1.15, 115)">Oran:
+                                %1.15</button>
+                        </div>
+                        <div class="match-vs">
+                            <span
+                                style="color: #ef4444; font-weight: bold; animation: pulse 1s infinite;">88'</span><br>
+                            <span style="font-size: 1.5rem;">3 - 0</span><br>
+                            <span class="match-time">Canlı</span>
+                        </div>
+                        <div class="match-team">
+                            <h3>🦇 Valencia</h3>
+                            <button class="bet-button" onclick="showBet('Valencia', 35.00, 3500)">Oran:
+                                %35.00</button>
+                        </div>
+                    </div>
+                    <div class="match-draw">
+                        <button class="bet-button draw-btn" onclick="showBet('RM - VAL Beraberlik', 12.50, 1250)"
+                            style="background: linear-gradient(135deg, #ef4444, #b91c1c) !important;">🤝 Beraberlik:
+                            %12.50</button>
+                    </div>
+                </div>
+
+                <div class="match-card" style="border: 1px solid #ef4444; box-shadow: 0 0 15px rgba(239, 68, 68, 0.2);">
+                    <div class="match-teams">
+                        <div class="match-team">
+                            <h3>🔴 B. Leverkusen</h3>
+                            <button class="bet-button" onclick="showBet('B. Leverkusen', 1.85, 185)">Oran:
+                                %1.85</button>
+                        </div>
+                        <div class="match-vs">
+                            <span style="color: #ef4444; font-weight: bold; animation: pulse 1s infinite;">45' İlk
+                                Yarı</span><br>
+                            <span style="font-size: 1.5rem;">0 - 0</span><br>
+                            <span class="match-time">Canlı</span>
+                        </div>
+                        <div class="match-team">
+                            <h3>⚪ Stuttgart</h3>
+                            <button class="bet-button" onclick="showBet('Stuttgart', 3.40, 340)">Oran:
+                                %3.40</button>
+                        </div>
+                    </div>
+                    <div class="match-draw">
+                        <button class="bet-button draw-btn" onclick="showBet('LEV - STU Beraberlik', 2.10, 210)"
+                            style="background: linear-gradient(135deg, #ef4444, #b91c1c) !important;">🤝 Sıradaki
+                            Gol Beraberlik: %2.10</button>
+                    </div>
+                </div>
+
+                <!-- CUMARTESİ (7 Mart 2026) -->
+                <h3 class="day-title">📅 7 Mart Cumartesi</h3>
+                <div class="match-card">
+                    <div class="match-teams">
+                        <div class="match-team">
+                            <h3>🦅 Fenerbahçe</h3>
+                            <button class="bet-button" onclick="showBet('Fenerbahçe', 1.85, 185)">Oran:
+                                %1.85</button>
+                        </div>
+                        <div class="match-vs">⚡ VS ⚡<br><span class="match-time">19:00</span></div>
+                        <div class="match-team">
+                            <h3>🌊 Trabzonspor</h3>
+                            <button class="bet-button" onclick="showBet('Trabzonspor', 4.00, 400)">Oran:
+                                %4.00</button>
+                        </div>
+                    </div>
+                    <div class="match-draw">
+                        <button class="bet-button draw-btn" onclick="showBet('FB - TS Beraberlik', 3.60, 360)">🤝
+                            Beraberlik: %3.60</button>
+                    </div>
+                </div>
+
+                <div class="match-card">
+                    <div class="match-teams">
+                        <div class="match-team">
+                            <h3>� Man City</h3>
+                            <button class="bet-button" onclick="showBet('Man City', 2.15, 215)">Oran: %2.15</button>
+                        </div>
+                        <div class="match-vs">⚡ VS ⚡<br><span class="match-time">20:30</span></div>
+                        <div class="match-team">
+                            <h3>� Liverpool</h3>
+                            <button class="bet-button" onclick="showBet('Liverpool', 3.20, 320)">Oran:
+                                %3.20</button>
+                        </div>
+                    </div>
+                    <div class="match-draw">
+                        <button class="bet-button draw-btn" onclick="showBet('MCI - LIV Beraberlik', 3.50, 350)">🤝
+                            Beraberlik: %3.50</button>
+                    </div>
+                </div>
+
+                <!-- PAZAR (8 Mart 2026) -->
+                <h3 class="day-title">📅 8 Mart Pazar (Süper Lig & El Clasico)</h3>
+                <div class="match-card derby-card">
+                    <div class="match-teams">
+                        <div class="match-team">
+                            <h3>🦁 Galatasaray</h3>
+                            <button class="bet-button" onclick="showBet('Galatasaray', 2.30, 230)">Oran:
+                                %2.30</button>
+                        </div>
+                        <div class="match-vs derby-badge">⚡ DERBİ ⚡<br><span class="match-time">19:00</span></div>
+                        <div class="match-team">
+                            <h3>🦅 Beşiktaş</h3>
+                            <button class="bet-button" onclick="showBet('Beşiktaş', 3.10, 310)">Oran: %3.10</button>
+                        </div>
+                    </div>
+                    <div class="match-draw">
+                        <button class="bet-button draw-btn" onclick="showBet('GS - BJK Beraberlik', 3.25, 325)">🤝
+                            Beraberlik: %3.25</button>
+                    </div>
+                </div>
+
+                <div class="match-card derby-card">
+                    <div class="match-teams">
+                        <div class="match-team">
+                            <h3>🔵 Barcelona</h3>
+                            <button class="bet-button" onclick="showBet('Barcelona', 2.50, 250)">Oran:
+                                %2.50</button>
+                        </div>
+                        <div class="match-vs derby-badge">⚡ EL CLASICO ⚡<br><span class="match-time">23:00</span>
+                        </div>
+                        <div class="match-team">
+                            <h3>⚪ Real Madrid</h3>
+                            <button class="bet-button" onclick="showBet('Real Madrid', 2.60, 260)">Oran:
+                                %2.60</button>
+                        </div>
+                    </div>
+                    <div class="match-draw">
+                        <button class="bet-button draw-btn" onclick="showBet('BAR - RM Beraberlik', 3.40, 340)">🤝
+                            Beraberlik: %3.40</button>
+                    </div>
+                </div>
+
+                <!-- PAZARTESİ (9 Mart 2026) -->
+                <h3 class="day-title">📅 9 Mart Pazartesi (Süper Lig)</h3>
+                <div class="match-card">
+                    <div class="match-teams">
+                        <div class="match-team">
+                            <h3>🔴 Sivasspor</h3>
+                            <button class="bet-button" onclick="showBet('Sivasspor', 2.45, 245)">Oran:
+                                %2.45</button>
+                        </div>
+                        <div class="match-vs">⚡ VS ⚡<br><span class="match-time">20:00</span></div>
+                        <div class="match-team">
+                            <h3>🔵 Adana Demirspor</h3>
+                            <button class="bet-button" onclick="showBet('Adana Demirspor', 2.70, 270)">Oran:
+                                %2.70</button>
+                        </div>
+                    </div>
+                    <div class="match-draw">
+                        <button class="bet-button draw-btn" onclick="showBet('SIV - ADS Beraberlik', 3.30, 330)">🤝
+                            Beraberlik: %3.30</button>
+                    </div>
+                </div>
+
+                <!-- SALI (10 Mart 2026) -->
+                <h3 class="day-title">📅 10 Mart Salı (Şampiyonlar Ligi Son 16)</h3>
+                <div class="match-card">
+                    <div class="match-teams">
+                        <div class="match-team">
+                            <h3>🔴 Arsenal</h3>
+                            <button class="bet-button" onclick="showBet('Arsenal', 2.05, 205)">Oran: %2.05</button>
+                        </div>
+                        <div class="match-vs">⚡ VS ⚡<br><span class="match-time">23:00</span></div>
+                        <div class="match-team">
+                            <h3>⚫ Inter Milan</h3>
+                            <button class="bet-button" onclick="showBet('Inter Milan', 3.60, 360)">Oran:
+                                %3.60</button>
+                        </div>
+                    </div>
+                    <div class="match-draw">
+                        <button class="bet-button draw-btn" onclick="showBet('ARS - INT Beraberlik', 3.40, 340)">🤝
+                            Beraberlik: %3.40</button>
+                    </div>
+                </div>
+
+                <div class="match-card">
+                    <div class="match-teams">
+                        <div class="match-team">
+                            <h3>� Bayern Münih</h3>
+                            <button class="bet-button" onclick="showBet('Bayern Münih', 1.85, 185)">Oran:
+                                %1.85</button>
+                        </div>
+                        <div class="match-vs">⚡ VS ⚡<br><span class="match-time">23:00</span></div>
+                        <div class="match-team">
+                            <h3>🔵 PSG</h3>
+                            <button class="bet-button" onclick="showBet('PSG', 3.80, 380)">Oran: %3.80</button>
+                        </div>
+                    </div>
+                    <div class="match-draw">
+                        <button class="bet-button draw-btn" onclick="showBet('BAY - PSG Beraberlik', 3.90, 390)">🤝
+                            Beraberlik: %3.90</button>
+                    </div>
+                </div>
+
+                <!-- ÇARŞAMBA (11 Mart 2026) -->
+                <h3 class="day-title">📅 11 Mart Çarşamba (Şampiyonlar Ligi)</h3>
+                <div class="match-card">
+                    <div class="match-teams">
+                        <div class="match-team">
+                            <h3>⚫ Juventus</h3>
+                            <button class="bet-button" onclick="showBet('Juventus', 2.30, 230)">Oran:
+                                %2.30</button>
+                        </div>
+                        <div class="match-vs">⚡ VS ⚡<br><span class="match-time">23:00</span></div>
+                        <div class="match-team">
+                            <h3>� B. Dortmund</h3>
+                            <button class="bet-button" onclick="showBet('B. Dortmund', 3.10, 310)">Oran:
+                                %3.10</button>
+                        </div>
+                    </div>
+                    <div class="match-draw">
+                        <button class="bet-button draw-btn" onclick="showBet('JUV - DOR Beraberlik', 3.50, 350)">🤝
+                            Beraberlik: %3.50</button>
+                    </div>
+                </div>
+
+                <!-- PERŞEMBE (12 Mart 2026) -->
+                <h3 class="day-title">📅 12 Mart Perşembe (Avrupa Ligi Son 16)</h3>
+                <div class="match-card">
+                    <div class="match-teams">
+                        <div class="match-team">
+                            <h3>� Roma</h3>
+                            <button class="bet-button" onclick="showBet('Roma', 2.20, 220)">Oran:
+                                %2.20</button>
+                        </div>
+                        <div class="match-vs">⚡ VS ⚡<br><span class="match-time">20:45</span></div>
+                        <div class="match-team">
+                            <h3>🦅 Fenerbahçe</h3>
+                            <button class="bet-button" onclick="showBet('Fenerbahçe', 3.40, 340)">Oran:
+                                %3.40</button>
+                        </div>
+                    </div>
+                    <div class="match-draw">
+                        <button class="bet-button draw-btn" onclick="showBet('ROM - FB Beraberlik', 3.30, 330)">🤝
+                            Beraberlik: %3.30</button>
+                    </div>
+                </div>
+
+                <div class="match-card">
+                    <div class="match-teams">
+                        <div class="match-team">
+                            <h3>⚪ Tottenham</h3>
+                            <button class="bet-button" onclick="showBet('Tottenham', 1.95, 195)">Oran:
+                                %1.95</button>
+                        </div>
+                        <div class="match-vs">⚡ VS ⚡<br><span class="match-time">23:00</span></div>
+                        <div class="match-team">
+                            <h3>� Galatasaray</h3>
+                            <button class="bet-button" onclick="showBet('Galatasaray', 3.50, 350)">Oran:
+                                %3.50</button>
+                        </div>
+                    </div>
+                    <div class="match-draw">
+                        <button class="bet-button draw-btn" onclick="showBet('TOT - GS Beraberlik', 3.60, 360)">🤝
+                            Beraberlik: %3.60</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Maç Sayfası İçeriği Sonu -->
+        <!-- Invite Page -->
+        <div id="invitePage" class="hacker-theme" style="display: none;">
+            <div class="bet-history-header hacker-header">
+                <h2 class="glitch-text" data-text="🎟️ Davet Kodu">🎟️ Davet Kodu</h2>
+                <div class="header-actions">
+                    <button onclick="showMainPage()" class="back-button hacker-btn">🏠 Sistemden Çık</button>
+                    <!-- 3-Dot Menu -->
+                    <div class="kebab-menu-container">
+                        <button class="kebab-btn" onclick="toggleKebabMenu('inviteKebabMenu')">⋮</button>
+                        <div id="inviteKebabMenu" class="kebab-dropdown" style="display: none;">
+                            <button onclick="hackerAction('Sistemi Taratıyor...')">🕷️ Tarama Başlat</button>
+                            <button onclick="hackerAction('Sızma Testi Aktif...')">🛡️ Sızma Testi</button>
+                            <button onclick="hackerAction('Loglar Temizleniyor...')">🗑️ Logları Sil</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="terminal-container" style="text-align: center; margin-top: 50px;">
+                <p class="terminal-prompt">root@rtx-system:~$ Lütfen erişim anahtarını girin_</p>
+                <input type="text" id="inviteCodeInput" value="RTX-" placeholder="RTX-..." class="hacker-input"
+                    autocomplete="off">
+                <br><br>
+                <button onclick="verifyInviteCode()" class="confirm-bet-button hacker-submit-btn">
+                    [ GİRİŞ YAP ]
+                </button>
+                <div id="hackerTerminalOutput" class="terminal-output" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- RTX Software Satış Sayfası -->
+        <div id="rtxSoftwarePage" class="hacker-theme" style="display: none;">
+            <div class="bet-history-header hacker-header">
+                <h2 class="glitch-text" data-text="⚡ RTX_CORE">⚡ RTX_CORE</h2>
+                <div class="header-actions">
+                    <button onclick="showMainPage()" class="back-button hacker-btn">🏠 Bağlantıyı Kes</button>
+                    <!-- 3-Dot Menu -->
+                    <div class="kebab-menu-container">
+                        <button class="kebab-btn" onclick="toggleKebabMenu('rtxKebabMenu')">⋮</button>
+                        <div id="rtxKebabMenu" class="kebab-dropdown" style="display: none;">
+                            <button onclick="hackerAction('Sunucu Durumu: AKTİF')">📊 Sunucu Durumu</button>
+                            <button onclick="hackerAction('Lisans Doğrulanıyor...')">🔑 Lisans Merkezi</button>
+                            <button onclick="hackerAction('Gizli Ağ Modu Aktif')">🌐 Gizli Ağ Modu</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rtx-store-container">
+                <div class="rtx-store-header">
+                    <h2>RTX Software Premium</h2>
+                    <p style="color: #888; max-width: 600px; margin: 0 auto; line-height: 1.6;">TR nin ilk
+                        ve tek %
+                        100
+                        güvenli RTX software güvencesi ile en iyi sanal satış magzasıdır</p>
+                    <div class="rtx-badges">
+                        <span class="rtx-badge">🔒 100% Undetected</span>
+                        <span class="rtx-badge">⚡ Anında Teslimat</span>
+                        <span class="rtx-badge">🛠️ 7/24 Destek</span>
+                    </div>
+                </div>
+
+                <div class="rtx-grid">
+                    <!-- Ürün 1 -->
+                    <div class="rtx-card" style="--card-color: #00ffff;">
+                        <div class="rtx-card-header">
+                            <div class="rtx-card-title">RTX Hotmail Checker</div>
+                            <div class="rtx-card-status">WORKING</div>
+                        </div>
+                        <div class="rtx-card-desc">TR'de tek, en hızlı ve en güvenli Hotmail Checker aracı.
+                            Yüksek
+                            verimlilik.</div>
+                        <ul class="rtx-features">
+                            <li>Anında Doğrulama</li>
+                            <li>Tüm Hesaplar Test Edildi</li>
+                            <li>1000 Hotmail Paketi</li>
+                        </ul>
+                        <button class="rtx-buy-btn" onclick="buyProduct('RTX Hotmail Checker (1000 Adet)', 100)">Satın
+                            Al - 100 TL</button>
+                    </div>
+
+                    <!-- Ürün 2 -->
+                    <div class="rtx-card" style="--card-color: #ff00ff;">
+                        <div class="rtx-card-header">
+                            <div class="rtx-card-title">RTX DDoS</div>
+                            <div class="rtx-card-status">WORKING</div>
+                        </div>
+                        <div class="rtx-card-desc">İstediğiniz siteye, istediğiniz yöntemle anında DDoS
+                            saldırısı. 5
+                            TB
+                            IP havuzu ile TR'de tek. Ücretler dakikalıktır.</div>
+                        <ul class="rtx-features">
+                            <li>İstediğiniz Hedef</li>
+                            <li>5 TB IP Havuzu</li>
+                            <li>500 TL / Dakika</li>
+                        </ul>
+                        <button class="rtx-buy-btn" onclick="buyProduct('RTX DDoS (1 Dakika)', 500)">Satın
+                            Al - 500
+                            TL /
+                            Dk</button>
+                    </div>
+
+                    <!-- Ürün 3 -->
+                    <div class="rtx-card" style="--card-color: #FFD700;">
+                        <div class="rtx-card-header">
+                            <div class="rtx-card-title">RTX Log Checker</div>
+                            <div class="rtx-card-status">WORKING</div>
+                        </div>
+                        <div class="rtx-card-desc">İstediğiniz kişinin sadece e-postası ile tüm bilgileri
+                            ayağınızda.
+                            %100 güvenli tek kişilik sistem.</div>
+                        <ul class="rtx-features">
+                            <li>Anında Erişim</li>
+                            <li>%100 Güvenli Arama</li>
+                            <li>Kişiye Özel Bilgi Alma</li>
+                        </ul>
+                        <button class="rtx-buy-btn" onclick="buyProduct('RTX Log Checker', 2000)">Satın Al -
+                            2000
+                            TL</button>
+                    </div>
+
+                    <!-- Ürün 4 -->
+                    <div class="rtx-card" style="--card-color: #ef4444;">
+                        <div class="rtx-card-header">
+                            <div class="rtx-card-title">RTX IP Ping</div>
+                            <div class="rtx-card-status">WORKING</div>
+                        </div>
+                        <div class="rtx-card-desc">İstediğiniz cihazın IP adresine yüksek yoğunluklu ping
+                            (paket
+                            gönderimi) atılır. Dakika bazlı ücretlendirilir.</div>
+                        <ul class="rtx-features">
+                            <li>Cihaz Başına Etkili Ping</li>
+                            <li>Anında Koparma Garantisi</li>
+                            <li>200 TL / Dakika</li>
+                        </ul>
+                        <button class="rtx-buy-btn" onclick="buyProduct('RTX IP Ping (1 Dakika)', 200)">Satın Al -
+                            200
+                            TL / Dk</button>
+                    </div>
+
+                    <!-- Ürün 5 -->
+                    <div class="rtx-card" style="--card-color: #f59e0b;">
+                        <div class="rtx-card-header">
+                            <div class="rtx-card-title">RTX Full Checker</div>
+                            <div class="rtx-card-status">WORKING</div>
+                        </div>
+                        <div class="rtx-card-desc">İstediğiniz 1000 adet hesap listesinin bütün
+                            platformlarda
+                            çalışıp
+                            çalışmadığını kontrol eden sistem.</div>
+                        <ul class="rtx-features">
+                            <li>Tüm Platformları Destekler</li>
+                            <li>1000 Adet Hesap Testi</li>
+                            <li>Büyük Çaplı Veri Tarama</li>
+                        </ul>
+                        <button class="rtx-buy-btn" onclick="buyProduct('RTX Full Checker (1000 Hesap)', 1000)">Satın Al
+                            - 1000 TL</button>
+                    </div>
+
+                    <!-- Ürün 6 -->
+                    <div class="rtx-card" style="--card-color: #10b981;">
+                        <div class="rtx-card-header">
+                            <div class="rtx-card-title">RTX Instagram Cracker</div>
+                            <div class="rtx-card-status">WORKING</div>
+                        </div>
+                        <div class="rtx-card-desc">Instagram hesabı ele geçirme/kapatma hizmeti. Hesap adını
+                            verdikten
+                            sonra 1 veya 2 gün içinde teslim edilir.</div>
+                        <ul class="rtx-features">
+                            <li>Hesap Başına Kesin Sonuç</li>
+                            <li>1-2 Gün İçinde Teslim</li>
+                            <li>Garantili İşlem</li>
+                        </ul>
+                        <button class="rtx-buy-btn" onclick="buyProduct('RTX Instagram İşlemi', 1400)">Satın
+                            Al -
+                            1400
+                            TL</button>
+                    </div>
+
+                    <!-- Ürün 7 -->
+                    <div class="rtx-card" style="--card-color: #a855f7;">
+                        <div class="rtx-card-header">
+                            <div class="rtx-card-title">RTX Mernis Data Panel</div>
+                            <div class="rtx-card-status">WORKING</div>
+                        </div>
+                        <div class="rtx-card-desc">Tüm TC vatandaşı sorgularını hızlıca yapabileceğiniz
+                            Mernis Panel
+                            sistem erişimi.</div>
+                        <ul class="rtx-features">
+                            <li>Anlık Gerçek Mernis Sorgusu</li>
+                            <li>Detaylı Arama Filtreleri</li>
+                            <li>Hız ve Gizlilik Garantisi</li>
+                        </ul>
+                        <div style="display: flex; flex-direction: column; gap: 5px;">
+                            <button class="rtx-buy-btn" onclick="buyProduct('RTX Mernis Panel (1 Haftalık)', 400)">1
+                                Hafta - 400 TL</button>
+                            <button class="rtx-buy-btn" onclick="buyProduct('RTX Mernis Panel (1 Aylık)', 700)">1 Ay
+                                -
+                                700 TL</button>
+                            <button class="rtx-buy-btn" onclick="buyProduct('RTX Mernis Panel (1 Yıllık)', 4000)">1
+                                Yıl
+                                - 4000 TL</button>
+                        </div>
+                    </div>
+
+                    <!-- Ürün 8 -->
+                    <div class="rtx-card" style="--card-color: #3b82f6;">
+                        <div class="rtx-card-header">
+                            <div class="rtx-card-title">RTX Skeet Cheat</div>
+                            <div class="rtx-card-status">WORKING</div>
+                        </div>
+                        <div class="rtx-card-desc">Sektörün tartışmasız en iyisi. Satın alımdan sonra Skeet
+                            Invite
+                            Code
+                            bizzat iletilir. Sınırlı stok.</div>
+                        <ul class="rtx-features">
+                            <li>Gerçek Skeet Davetiyesi</li>
+                            <li>Efsanevi Hile Yazılımı</li>
+                            <li>Sadece Güvenilir Müşterilere</li>
+                        </ul>
+                        <!-- Price is in $, assuming 560$ = ~17920 TL considering an average rate, but keeping string as $ and price in local currency/balance equivalent -->
+                        <button class="rtx-buy-btn" onclick="buyProduct('RTX Skeet Cheat Invite', 17000)">Satın Al -
+                            560
+                            $ (Ekstre: 17000 TL)</button>
+                    </div>
+                    <!-- Ürün 9 -->
+                    <div class="rtx-card" style="--card-color: #f43f5e;">
+                        <div class="rtx-card-header">
+                            <div class="rtx-card-title">RTX Camera</div>
+                            <div class="rtx-card-status">WORKING</div>
+                        </div>
+                        <div class="rtx-card-desc">İstediğiniz cihaza sızılır ve kamera erişimi sağlanır.
+                            %100
+                            güvenli
+                            ve anında iletişim.</div>
+                        <ul class="rtx-features">
+                            <li>Anında Canlı Görüntü</li>
+                            <li>Karşı Taraf Fark Etmez</li>
+                            <li>Gizlilik Garantisi</li>
+                        </ul>
+                        <button class="rtx-buy-btn" onclick="buyProduct('RTX Camera', 1500)">Satın Al - 1500
+                            TL</button>
+                    </div>
+
+                    <!-- Ürün 10 -->
+                    <div class="rtx-card" style="--card-color: #8b5cf6;">
+                        <div class="rtx-card-header">
+                            <div class="rtx-card-title">RTX Account Log</div>
+                            <div class="rtx-card-status">WORKING</div>
+                        </div>
+                        <div class="rtx-card-desc">Bir telefon, bilgisayar veya herhangi bir cihaz içinde
+                            kayıtlı
+                            bütün
+                            hesaplarınız ele geçirilir. Tam erişim.</div>
+                        <ul class="rtx-features">
+                            <li>Tüm Hesaplara Erişim</li>
+                            <li>Cihaz Bağımsız</li>
+                            <li>Oturum Bilgisi Çekme</li>
+                        </ul>
+                        <button class="rtx-buy-btn" onclick="buyProduct('RTX Account Log', 5000)">Satın Al -
+                            5000
+                            TL</button>
+                    </div>
+
+                    <!-- Ürün 11 -->
+                    <div class="rtx-card" style="--card-color: #ec4899;">
+                        <div class="rtx-card-header">
+                            <div class="rtx-card-title">RTX Valorant Cheat</div>
+                            <div class="rtx-card-status">WORKING</div>
+                        </div>
+                        <div class="rtx-card-desc">En güncel ve güvenli Valorant Hilesi. İhtiyacınıza göre
+                            günlük
+                            veya
+                            aylık paketler.</div>
+                        <ul class="rtx-features">
+                            <li>Esp, Aimbot, Spoofer</li>
+                            <li>Vanguard Undetected</li>
+                            <li>Otomatik Güncelleme</li>
+                        </ul>
+                        <div style="display: flex; flex-direction: column; gap: 5px;">
+                            <button class="rtx-buy-btn" onclick="buyProduct('RTX Valorant Cheat (1 Gün)', 500)">1
+                                Gün -
+                                500 TL</button>
+                            <button class="rtx-buy-btn" onclick="buyProduct('RTX Valorant Cheat (7 Gün)', 700)">7
+                                Gün -
+                                700 TL</button>
+                            <button class="rtx-buy-btn" onclick="buyProduct('RTX Valorant Cheat (14 Gün)', 1400)">14
+                                Gün
+                                - 1400 TL</button>
+                            <button class="rtx-buy-btn" onclick="buyProduct('RTX Valorant Cheat (30 Gün)', 2500)">30
+                                Gün
+                                - 2500 TL</button>
+                        </div>
+                    </div>
+
+                    <!-- Ürün 12 -->
+                    <div class="rtx-card" style="--card-color: #14b8a6;">
+                        <div class="rtx-card-header">
+                            <div class="rtx-card-title">RTX WiFi Checker</div>
+                            <div class="rtx-card-status">WORKING</div>
+                        </div>
+                        <div class="rtx-card-desc">İstediğiniz WiFi IP'sini bize iletin, modemdeki tüm bağlı
+                            cihazlar ve
+                            trafik bilgisi sizin olsun.</div>
+                        <ul class="rtx-features">
+                            <li>WiFi Ağ Analizi</li>
+                            <li>Gizli Şifre Kırma</li>
+                            <li>Tam Ağ Kontrolü</li>
+                        </ul>
+                        <button class="rtx-buy-btn" onclick="buyProduct('RTX WiFi Checker', 1200)">Satın Al
+                            - 1200
+                            TL</button>
+                    </div>
+
+                    <!-- Ürün 13 -->
+                    <div class="rtx-card" style="--card-color: #64748b;">
+                        <div class="rtx-card-header">
+                            <div class="rtx-card-title">RTX Debit Card</div>
+                            <div class="rtx-card-status">WORKING</div>
+                        </div>
+                        <div class="rtx-card-desc">Gerçek ve onaylı banka kartı bilgileri. %100 güvenilir,
+                            işlem
+                            yapmaya
+                            anında hazır. Adet fiyatıdır.</div>
+                        <ul class="rtx-features">
+                            <li>Aktif Bakiye İhtimali</li>
+                            <li>Tüm Sitelerde Geçerli</li>
+                            <li>3D Secure Sızma</li>
+                        </ul>
+                        <button class="rtx-buy-btn" onclick="buyProduct('RTX Debit Card (1 Adet)', 230)">Satın Al -
+                            230
+                            TL</button>
+                    </div>
+
+                    <!-- Ürün 14 -->
+                    <div class="rtx-card" style="--card-color: #fdba74;">
+                        <div class="rtx-card-header">
+                            <div class="rtx-card-title">RTX Credit Card</div>
+                            <div class="rtx-card-status">WORKING</div>
+                        </div>
+                        <div class="rtx-card-desc">Gerçek yüksek limitli kredi kartı verileri. %100 güvenli
+                            gönderim
+                            garantisi. Adet fiyatıdır.</div>
+                        <ul class="rtx-features">
+                            <li>Yüksek Limit</li>
+                            <li>Uluslararası Alışveriş</li>
+                            <li>Tam CC Bilgileri</li>
+                        </ul>
+                        <button class="rtx-buy-btn" onclick="buyProduct('RTX Credit Card (1 Adet)', 300)">Satın Al -
+                            300
+                            TL</button>
+                    </div>
+
+                    <!-- Ürün 15 -->
+                    <div class="rtx-card" style="--card-color: #2dd4bf;">
+                        <div class="rtx-card-header">
+                            <div class="rtx-card-title">RTX IP Logger</div>
+                            <div class="rtx-card-status">WORKING</div>
+                        </div>
+                        <div class="rtx-card-desc">Hedef kişiye özel gönderilebilir, tıklandığında konum ve
+                            cihaz
+                            bilgisini tespit eden link hizmeti.</div>
+                        <ul class="rtx-features">
+                            <li>Gizli Gömülü Link</li>
+                            <li>Tam Lokasyon Saptanması</li>
+                            <li>Link Başı Ücretlendirme</li>
+                        </ul>
+                        <button class="rtx-buy-btn" onclick="buyProduct('RTX IP Logger (1 Link)', 300)">Satın Al -
+                            300
+                            TL</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- RTX Software Satış Sayfası Sonu -->
+
+        <!-- Destek Sayfası -->
+        <div id="supportPage" style="display: none;">
+            <div class="bet-history-header">
+                <h2>💬 Destek Sistemi</h2>
+                <button onclick="showMainPage()" class="back-button">🏠 Ana Sayfa</button>
+            </div>
+            <div style="margin-top: 30px; background: rgba(0,0,0,0.2); padding: 25px; border-radius: 10px;">
+                <h3>Yeni Destek Talebi Oluştur</h3>
+                <textarea id="ticketMessage" rows="4" placeholder="Mesajınızı buraya yazın..."
+                    style="width: 100%; padding: 15px; border-radius: 5px; background: #111; color: white; border: 1px solid #333; margin-top: 15px; resize: vertical;"></textarea>
+                <button class="confirm-bet-button" onclick="submitTicket()"
+                    style="margin-top: 15px; max-width: 200px;">Gönder</button>
+            </div>
+            <div style="margin-top: 30px;">
+                <h3>Geçmiş Talepleriniz</h3>
+                <div id="userTicketsList" style="margin-top: 15px; display: flex; flex-direction: column; gap: 15px;">
+                    <!-- Kullanıcının talepleri -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Ticket Reply Modal -->
+        <div id="adminTicketModal" class="modal">
+            <div class="modal-content" style="max-width: 600px;">
+                <span class="close" onclick="closeAdminTicketModal()">&times;</span>
+                <h2>Destek Yanıtla</h2>
+                <div style="text-align: left; margin-bottom: 20px;">
+                    <p><strong>Gönderen:</strong> <span id="ticketSender"></span></p>
+                    <p><strong>Mesaj:</strong></p>
+                    <p id="ticketContent"
+                        style="background: rgba(0,0,0,0.2); padding: 10px; border-radius: 5px; line-height: 1.5;">
+                    </p>
+                </div>
+                <textarea id="ticketReply" rows="4" placeholder="Cevabınızı buraya yazın..."
+                    style="width: 100%; padding: 15px; border-radius: 5px; background: #111; color: white; border: 1px solid #333; resize: vertical; margin-bottom: 15px;"></textarea>
+                <button class="confirm-bet-button" onclick="sendTicketReply()">Yanıtı Gönder</button>
+            </div>
+        </div>
+
+        <div id="betModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal()">&times;</span>
+                <h2>💰 Bahis Yap</h2>
+                <div class="bet-info">
+                    <p class="selected-team">Seçilen Takım: <span id="teamName"></span></p>
+                    <p class="user-balance-display">Mevcut Bakiye: <span id="modalBalance">2000</span> 💰</p>
+
+                    <div class="bet-input-container">
+                        <label for="betAmount">Bahis Miktarı:</label>
+                        <input type="number" id="betAmount" placeholder="Miktar girin" min="1" max="99999">
+                    </div>
+
+                    <button class="confirm-bet-button" onclick="confirmBet()">✅ Onayla</button>
+
+                    <div id="betResult" class="bet-result" style="display: none;">
+                        <p>✅ Bahis başarıyla alındı!</p>
+                        <p class="result-date">📅 Sonuç: 01.03.2026 Saat 23:00'da açıklanacaktır</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script src="firebase-config.js"></script>
+        <script src="script.js"></script>
+</body>
+
+</html>
